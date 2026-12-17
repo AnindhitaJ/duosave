@@ -83,9 +83,15 @@ export async function fetchAllFromSupabase(): Promise<{
   }
 
   const [savingsRes, txRes, tagsRes] = await Promise.all([
-    supabase.from('savings').select('*'),
-    supabase.from('transactions').select('*').order('date', { ascending: false }),
-    supabase.from('project_tags').select('name').order('name', { ascending: true }),
+    supabase.from('duosave_savings').select('*'),
+    supabase
+      .from('duosave_transactions')
+      .select('*')
+      .order('date', { ascending: false }),
+    supabase
+      .from('duosave_project_tags')
+      .select('name')
+      .order('name', { ascending: true }),
   ]);
 
   if (savingsRes.error) throw savingsRes.error;

@@ -147,10 +147,10 @@ export const useDuosaveStore = create<DuosaveState>()(
 
         if (supabase) {
           if (previousId && previousId !== id) {
-            void supabase.from('savings').delete().eq('id', previousId);
+            void supabase.from('duosave_savings').delete().eq('id', previousId);
           }
           void supabase
-            .from('savings')
+            .from('duosave_savings')
             .upsert(toDbSavings(nextEntry))
             .then(({ error }) => {
               if (error) set({ syncStatus: 'error', syncError: error.message });
@@ -165,7 +165,7 @@ export const useDuosaveStore = create<DuosaveState>()(
         }));
         if (supabase) {
           void supabase
-            .from('savings')
+            .from('duosave_savings')
             .delete()
             .eq('id', id)
             .then(({ error }) => {
@@ -199,7 +199,7 @@ export const useDuosaveStore = create<DuosaveState>()(
 
         if (supabase) {
           void supabase
-            .from('transactions')
+            .from('duosave_transactions')
             .insert(toDbTransaction(newTx))
             .then(({ error }) => {
               if (error) set({ syncStatus: 'error', syncError: error.message });
@@ -207,7 +207,7 @@ export const useDuosaveStore = create<DuosaveState>()(
             });
           if (resolvedTag) {
             void supabase
-              .from('project_tags')
+              .from('duosave_project_tags')
               .upsert({ name: resolvedTag }, { onConflict: 'name' });
           }
         }
@@ -240,7 +240,7 @@ export const useDuosaveStore = create<DuosaveState>()(
 
         if (supabase && updatedTx) {
           void supabase
-            .from('transactions')
+            .from('duosave_transactions')
             .update(toDbTransaction(updatedTx))
             .eq('id', id)
             .then(({ error }) => {
@@ -249,7 +249,7 @@ export const useDuosaveStore = create<DuosaveState>()(
             });
           if (resolvedTag) {
             void supabase
-              .from('project_tags')
+              .from('duosave_project_tags')
               .upsert({ name: resolvedTag }, { onConflict: 'name' });
           }
         }
@@ -261,7 +261,7 @@ export const useDuosaveStore = create<DuosaveState>()(
         }));
         if (supabase) {
           void supabase
-            .from('transactions')
+            .from('duosave_transactions')
             .delete()
             .eq('id', id)
             .then(({ error }) => {
@@ -279,7 +279,7 @@ export const useDuosaveStore = create<DuosaveState>()(
         }));
         if (supabase) {
           void supabase
-            .from('project_tags')
+            .from('duosave_project_tags')
             .upsert({ name: cleaned }, { onConflict: 'name' })
             .then(({ error }) => {
               if (error) set({ syncStatus: 'error', syncError: error.message });
@@ -293,7 +293,7 @@ export const useDuosaveStore = create<DuosaveState>()(
         }));
         if (supabase) {
           void supabase
-            .from('project_tags')
+            .from('duosave_project_tags')
             .delete()
             .eq('name', tag)
             .then(({ error }) => {
@@ -318,15 +318,17 @@ export const useDuosaveStore = create<DuosaveState>()(
           set({ syncStatus: 'syncing', syncError: null });
           void (async () => {
             try {
-              await client.from('transactions').delete().neq('id', '');
-              await client.from('savings').delete().neq('id', '');
-              await client.from('project_tags').delete().neq('name', '');
-              await client.from('project_tags').insert(
+              await client.from('duosave_transactions').delete().neq('id', '');
+              await client.from('duosave_savings').delete().neq('id', '');
+              await client.from('duosave_project_tags').delete().neq('name', '');
+              await client.from('duosave_project_tags').insert(
                 DEFAULT_PROJECT_TAGS.map((name) => ({ name }))
               );
-              await client.from('savings').insert(SEED_SAVINGS.map(toDbSavings));
               await client
-                .from('transactions')
+                .from('duosave_savings')
+                .insert(SEED_SAVINGS.map(toDbSavings));
+              await client
+                .from('duosave_transactions')
                 .insert(SEED_TRANSACTIONS.map(toDbTransaction));
               set({ syncStatus: 'synced', syncError: null });
             } catch (err) {

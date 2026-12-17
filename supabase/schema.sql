@@ -1,14 +1,14 @@
 -- Duosave Supabase Schema & Seed Data
 -- Project: wbkvfvdajsfuntrdtyjx
 -- PERINGATAN: Script ini akan menimpa (DROP & RECREATE) tabel existing:
--- savings, transactions, dan project_tags.
+-- duosave_savings, duosave_transactions, dan duosave_project_tags.
 
-DROP TABLE IF EXISTS public.transactions CASCADE;
-DROP TABLE IF EXISTS public.savings CASCADE;
-DROP TABLE IF EXISTS public.project_tags CASCADE;
+DROP TABLE IF EXISTS public.duosave_transactions CASCADE;
+DROP TABLE IF EXISTS public.duosave_savings CASCADE;
+DROP TABLE IF EXISTS public.duosave_project_tags CASCADE;
 
 -- 1. Tabel Tabungan Bulanan (Dhita & Ferdi)
-CREATE TABLE public.savings (
+CREATE TABLE public.duosave_savings (
   id TEXT PRIMARY KEY,
   member TEXT NOT NULL CHECK (member IN ('dhita', 'ferdi')),
   year INTEGER NOT NULL CHECK (year >= 2020 AND year <= 2100),
@@ -20,7 +20,7 @@ CREATE TABLE public.savings (
 );
 
 -- 2. Tabel Riwayat Transaksi
-CREATE TABLE public.transactions (
+CREATE TABLE public.duosave_transactions (
   id TEXT PRIMARY KEY,
   date DATE NOT NULL,
   title TEXT NOT NULL,
@@ -31,38 +31,38 @@ CREATE TABLE public.transactions (
 );
 
 -- 3. Tabel Tag Proyek Tersimpan
-CREATE TABLE public.project_tags (
+CREATE TABLE public.duosave_project_tags (
   name TEXT PRIMARY KEY,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_transactions_date ON public.transactions (date DESC);
-CREATE INDEX idx_savings_member_period ON public.savings (member, year DESC, month DESC);
+CREATE INDEX idx_duosave_transactions_date ON public.duosave_transactions (date DESC);
+CREATE INDEX idx_duosave_savings_member_period ON public.duosave_savings (member, year DESC, month DESC);
 
 -- RLS Policies (untuk aplikasi personal bersama Dhita & Ferdi)
-ALTER TABLE public.savings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.project_tags ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.duosave_savings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.duosave_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.duosave_project_tags ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Allow full access on savings"
-  ON public.savings FOR ALL TO anon, authenticated
+CREATE POLICY "Allow full access on duosave_savings"
+  ON public.duosave_savings FOR ALL TO anon, authenticated
   USING (true) WITH CHECK (true);
 
-CREATE POLICY "Allow full access on transactions"
-  ON public.transactions FOR ALL TO anon, authenticated
+CREATE POLICY "Allow full access on duosave_transactions"
+  ON public.duosave_transactions FOR ALL TO anon, authenticated
   USING (true) WITH CHECK (true);
 
-CREATE POLICY "Allow full access on project_tags"
-  ON public.project_tags FOR ALL TO anon, authenticated
+CREATE POLICY "Allow full access on duosave_project_tags"
+  ON public.duosave_project_tags FOR ALL TO anon, authenticated
   USING (true) WITH CHECK (true);
 
 -- Seed Data: Tag Proyek
-INSERT INTO public.project_tags (name) VALUES
+INSERT INTO public.duosave_project_tags (name) VALUES
   ('Ketan Susu'),
   ('Photobooth');
 
 -- Seed Data: Tabungan Dhita (Okt 2025 - Sep 2026, Rp1.200.000)
-INSERT INTO public.savings (id, member, year, month, target_amount, saved_amount, updated_at) VALUES
+INSERT INTO public.duosave_savings (id, member, year, month, target_amount, saved_amount, updated_at) VALUES
   ('dhita-2025-10', 'dhita', 2025, 10, 100000, 100000, '2026-12-01T00:00:00Z'),
   ('dhita-2025-11', 'dhita', 2025, 11, 100000, 100000, '2026-12-01T00:00:00Z'),
   ('dhita-2025-12', 'dhita', 2025, 12, 100000, 100000, '2026-12-01T00:00:00Z'),
@@ -91,7 +91,7 @@ INSERT INTO public.savings (id, member, year, month, target_amount, saved_amount
   ('ferdi-2026-12', 'ferdi', 2026, 12, 100000, 100000, '2026-12-01T00:00:00Z');
 
 -- Seed Data: Riwayat Transaksi (17 transaksi)
-INSERT INTO public.transactions (id, date, title, type, project_tag, amount, created_at) VALUES
+INSERT INTO public.duosave_transactions (id, date, title, type, project_tag, amount, created_at) VALUES
   ('tx-seed-01', '2025-11-14', 'Nonton Pangku', 'EXPENSE', NULL, 60000, '2025-11-14T10:00:00Z'),
   ('tx-seed-02', '2026-04-11', 'Ngeroom', 'EXPENSE', NULL, 250000, '2026-04-11T10:00:00Z'),
   ('tx-seed-03', '2026-04-11', 'Jajan selama ngeroom', 'EXPENSE', NULL, 80000, '2026-04-11T11:00:00Z'),
