@@ -159,7 +159,7 @@ export function SavingsFormModal({
             value={targetAmount}
             onChange={(e) => setTargetAmount(e.target.value)}
             min={1}
-            step={1000}
+            step={1}
             className="tabular-nums w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
           />
         </div>
@@ -173,7 +173,7 @@ export function SavingsFormModal({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             min={1}
-            step={1000}
+            step={1}
             placeholder="100000"
             className="tabular-nums w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
           />
