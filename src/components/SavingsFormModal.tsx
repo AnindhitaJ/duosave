@@ -66,6 +66,7 @@ export function SavingsFormModal({
     }
 
     upsertSavings({
+      previousId: editingEntry?.id,
       member,
       year,
       month,
@@ -92,8 +93,7 @@ export function SavingsFormModal({
             <select
               value={member}
               onChange={(e) => setMember(e.target.value as MemberId)}
-              disabled={Boolean(editingEntry)}
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
             >
               <option value="dhita">Dhita</option>
               <option value="ferdi">Ferdi</option>
@@ -123,8 +123,7 @@ export function SavingsFormModal({
             <select
               value={month}
               onChange={(e) => setMonth(Number(e.target.value))}
-              disabled={Boolean(editingEntry)}
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
             >
               {MONTH_NAMES.map((name, idx) => (
                 <option key={name} value={idx + 1}>
@@ -142,10 +141,9 @@ export function SavingsFormModal({
               type="number"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              disabled={Boolean(editingEntry)}
               min={2020}
               max={2100}
-              className="tabular-nums w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="tabular-nums w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
         </div>

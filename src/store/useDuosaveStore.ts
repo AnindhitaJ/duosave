@@ -10,6 +10,7 @@ import {
 import type { MemberId, SavingsEntry, Transaction, TransactionType } from '../types/finance';
 
 export interface UpsertSavingsInput {
+  previousId?: string;
   member: MemberId;
   year: number;
   month: number;
@@ -103,7 +104,15 @@ export const useDuosaveStore = create<DuosaveState>()(
         }
       },
 
-      upsertSavings: ({ member, year, month, targetAmount, amount, mode }) => {
+      upsertSavings: ({
+        previousId,
+        member,
+        year,
+        month,
+        targetAmount,
+        amount,
+        mode,
+      }) => {
         const paddedMonth = String(month).padStart(2, '0');
         const id = `${member}-${year}-${paddedMonth}`;
         const now = new Date().toISOString();
@@ -123,16 +132,23 @@ export const useDuosaveStore = create<DuosaveState>()(
         };
 
         set((state) => {
-          const idx = state.savings.findIndex((item) => item.id === id);
+          const base =
+            previousId && previousId !== id
+              ? state.savings.filter((item) => item.id !== previousId)
+              : state.savings;
+          const idx = base.findIndex((item) => item.id === id);
           if (idx >= 0) {
-            const updated = [...state.savings];
+            const updated = [...base];
             updated[idx] = nextEntry;
             return { savings: updated };
           }
-          return { savings: [...state.savings, nextEntry] };
+          return { savings: [...base, nextEntry] };
         });
 
         if (supabase) {
+          if (previousId && previousId !== id) {
+            void supabase.from('savings').delete().eq('id', previousId);
+          }
           void supabase
             .from('savings')
             .upsert(toDbSavings(nextEntry))
