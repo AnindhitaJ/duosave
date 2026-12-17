@@ -7,7 +7,7 @@ import { InvestmentsPage } from './pages/InvestmentsPage';
 
 export function App() {
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <BrowserRouter>
       <Layout>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
