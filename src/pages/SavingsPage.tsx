@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Pencil, Plus } from 'lucide-react';
+import { CheckCircle2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useDuosaveStore } from '../store/useDuosaveStore';
 import type { MemberId, SavingsEntry } from '../types/finance';
 import { formatRupiah, getMemberLabel, getMonthName } from '../utils/format';
@@ -7,9 +7,11 @@ import { SavingsFormModal } from '../components/SavingsFormModal';
 
 export function SavingsPage() {
   const savings = useDuosaveStore((s) => s.savings);
+  const deleteSavings = useDuosaveStore((s) => s.deleteSavings);
   const [activeMember, setActiveMember] = useState<MemberId>('dhita');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<SavingsEntry | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const memberSavings = useMemo(() => {
     return savings
@@ -49,6 +51,15 @@ export function SavingsPage() {
   const handleOpenEdit = (entry: SavingsEntry) => {
     setEditingEntry(entry);
     setModalOpen(true);
+  };
+
+  const handleDelete = (id: string) => {
+    if (confirmDeleteId !== id) {
+      setConfirmDeleteId(id);
+      return;
+    }
+    deleteSavings(id);
+    setConfirmDeleteId(null);
   };
 
   return (
@@ -174,15 +185,33 @@ export function SavingsPage() {
                     </span>
                   </td>
                   <td className="px-6 py-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(entry)}
-                      aria-label={`Edit setoran ${getMonthName(entry.month)} ${entry.year}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                    >
-                      <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span>Ubah</span>
-                    </button>
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(entry)}
+                        aria-label={`Edit setoran ${getMonthName(entry.month)} ${entry.year}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      >
+                        <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        <span>Ubah</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(entry.id)}
+                        aria-label={`Hapus setoran ${getMonthName(entry.month)} ${entry.year}`}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                          confirmDeleteId === entry.id
+                            ? 'bg-rose-600 text-white hover:bg-rose-700'
+                            : 'border border-zinc-200 text-zinc-500 hover:bg-rose-50 hover:text-rose-600 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
+                        }`}
+                      >
+                        {confirmDeleteId === entry.id ? (
+                          <span>Hapus?</span>
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        )}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               );
@@ -230,14 +259,32 @@ export function SavingsPage() {
                     {formatRupiah(entry.savedAmount)}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleOpenEdit(entry)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                >
-                  <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>Ubah</span>
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEdit(entry)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  >
+                    <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>Ubah</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(entry.id)}
+                    aria-label={`Hapus setoran ${getMonthName(entry.month)} ${entry.year}`}
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                      confirmDeleteId === entry.id
+                        ? 'bg-rose-600 text-white hover:bg-rose-700'
+                        : 'border border-zinc-200 text-zinc-500 hover:bg-rose-50 hover:text-rose-600 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
+                    }`}
+                  >
+                    {confirmDeleteId === entry.id ? (
+                      <span>Hapus?</span>
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           );
