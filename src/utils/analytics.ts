@@ -44,6 +44,7 @@ export interface ProjectForecast {
   projectTag: string;
   totalOut: number;
   totalIn: number;
+  netProfit: number;
   remainingToBep: number;
   isBep: boolean;
   recoveryRate: number;
@@ -54,25 +55,36 @@ export interface ProjectForecast {
   estimatedBepDate: string | null;
 }
 
+export interface FundAllocation {
+  netBalance: number;
+  netBalancePct: number;
+  totalExpense: number;
+  expensePct: number;
+  lockedCapital: number;
+  lockedPct: number;
+  totalPool: number;
+}
+
 export interface SmartInsight {
   id: string;
-  category: 'cashflow' | 'investment' | 'spending' | 'savings';
   tone: 'positive' | 'warning' | 'neutral';
   title: string;
   detail: string;
-  impact?: string;
+  metric?: string;
 }
 
 export interface AnalyticsReport {
+  healthStatus: 'Sehat' | 'Waspada' | 'Defisit';
   expenseRatioPct: number;
   investmentRoiPct: number;
+  netBalance: number;
   lockedCapital: number;
   potentialBalanceAfterBep: number;
+  projectedBalance3Months: number;
+  projectedMonthlySavings: number;
+  avgActiveExpenseMonth: number;
   averageExpensePerSession: number;
-  avgMonthlyBurn: number;
-  runwayMonths: number | null;
-  largestExpense: Transaction | null;
-  highestExpenseMonth: MonthlyBreakdown | null;
+  allocation: FundAllocation;
   topExpenseClusters: ExpenseCluster[];
   topExpenseSessions: ExpenseSession[];
   projectForecasts: ProjectForecast[];
@@ -129,14 +141,33 @@ export function buildAnalyticsReport(
   );
   const potentialBalanceAfterBep = summary.netBalance + lockedCapital;
 
-  const expenses = transactions.filter((tx) => tx.type === 'EXPENSE');
-  const largestExpense =
-    expenses.length > 0
-      ? expenses.reduce((max, tx) => (tx.amount > max.amount ? tx : max))
-      : null;
+  // Fund allocation of total savings pool
+  const poolBase = Math.max(1, summary.totalSavings);
+  const netBalanceClamped = Math.max(0, summary.netBalance);
+  const allocation: FundAllocation = {
+    netBalance: summary.netBalance,
+    netBalancePct: Math.min(100, Math.round((netBalanceClamped / poolBase) * 100)),
+    totalExpense: summary.totalExpense,
+    expensePct: Math.min(100, Math.round((summary.totalExpense / poolBase) * 100)),
+    lockedCapital,
+    lockedPct: Math.min(100, Math.round((lockedCapital / poolBase) * 100)),
+    totalPool: summary.totalSavings,
+  };
 
-  // Group expenses by normalized title (recurring activity driver)
-  const clusterMap = new Map<string, { title: string; count: number; totalAmount: number }>();
+  const healthStatus: AnalyticsReport['healthStatus'] =
+    summary.netBalance < 0
+      ? 'Defisit'
+      : expenseRatioPct > 60
+      ? 'Waspada'
+      : 'Sehat';
+
+  const expenses = transactions.filter((tx) => tx.type === 'EXPENSE');
+
+  // Group expenses by normalized title
+  const clusterMap = new Map<
+    string,
+    { title: string; count: number; totalAmount: number }
+  >();
   for (const tx of expenses) {
     const key = tx.title.trim().toLowerCase();
     const existing = clusterMap.get(key) ?? {
@@ -158,7 +189,7 @@ export function buildAnalyticsReport(
     }))
     .sort((a, b) => b.totalAmount - a.totalAmount);
 
-  // Group expenses by date (outing / date session)
+  // Group expenses by date (session)
   const sessionMap = new Map<string, { items: string[]; totalAmount: number }>();
   for (const tx of expenses) {
     const bucket = sessionMap.get(tx.date) ?? { items: [], totalAmount: 0 };
@@ -216,25 +247,56 @@ export function buildAnalyticsReport(
       ...m,
       netFlow: m.savingsIn + m.investmentIn - (m.expenseOut + m.investmentOut),
     }))
-    .sort((a, b) => a.periodKey.localeCompare(b.periodKey));
+    .sort((a, b) => b.periodKey.localeCompare(a.periodKey)); // Newest first
 
   const monthsWithExpense = monthlySeries.filter((m) => m.expenseOut > 0);
-  const highestExpenseMonth =
+  const avgActiveExpenseMonth =
     monthsWithExpense.length > 0
-      ? monthsWithExpense.reduce((max, m) =>
-          m.expenseOut > max.expenseOut ? m : max
-        )
-      : null;
+      ? Math.round(summary.totalExpense / monthsWithExpense.length)
+      : 0;
 
-  // Burn rate across active span (from first month to last month)
-  const activeSpanMonths = Math.max(1, monthlySeries.length);
-  const avgMonthlyBurn = Math.round(summary.totalExpense / activeSpanMonths);
-  const runwayMonths =
-    avgMonthlyBurn > 0 && summary.netBalance > 0
-      ? Number((summary.netBalance / avgMonthlyBurn).toFixed(1))
-      : null;
+  // Member consistency stats
+  const memberStats: MemberAnalytics[] = (['dhita', 'ferdi'] as const).map(
+    (member) => {
+      const entries = savings.filter((s) => s.member === member);
+      const totalSaved = entries.reduce((acc, s) => acc + s.savedAmount, 0);
+      const totalTarget = entries.reduce((acc, s) => acc + s.targetAmount, 0);
+      const deficit = Math.max(0, totalTarget - totalSaved);
+      const lunasCount = entries.filter(
+        (s) => s.savedAmount >= s.targetAmount
+      ).length;
+      const completionRate =
+        totalTarget > 0 ? Math.round((totalSaved / totalTarget) * 100) : 0;
+      const averagePerMonth =
+        entries.length > 0 ? Math.round(totalSaved / entries.length) : 0;
 
-  // Project BEP Forecast based on actual payout cadence
+      return {
+        member,
+        label: member === 'dhita' ? 'Dhita' : 'Ferdi',
+        totalSaved,
+        totalTarget,
+        deficit,
+        monthsCount: entries.length,
+        lunasCount,
+        completionRate,
+        averagePerMonth,
+      };
+    }
+  );
+
+  // 3-month balance projection based on combined monthly savings pace vs overall expense rate
+  const projectedMonthlySavings = memberStats.reduce(
+    (sum, m) => sum + m.averagePerMonth,
+    0
+  );
+  const avgOverallExpensePerMonth =
+    monthlySeries.length > 0
+      ? Math.round(summary.totalExpense / monthlySeries.length)
+      : 0;
+  const netMonthlyPace = projectedMonthlySavings - avgOverallExpensePerMonth;
+  const projectedBalance3Months = summary.netBalance + netMonthlyPace * 3;
+
+  // Project BEP Forecast
   const projectForecasts: ProjectForecast[] = projects.map((project) => {
     const payouts = transactions
       .filter(
@@ -281,6 +343,7 @@ export function buildAnalyticsReport(
       projectTag: project.projectTag,
       totalOut: project.totalOut,
       totalIn: project.totalIn,
+      netProfit: project.netProfit,
       remainingToBep,
       isBep: project.isBep,
       recoveryRate: project.recoveryRate,
@@ -292,69 +355,35 @@ export function buildAnalyticsReport(
     };
   });
 
-  // Member consistency stats
-  const memberStats: MemberAnalytics[] = (['dhita', 'ferdi'] as const).map(
-    (member) => {
-      const entries = savings.filter((s) => s.member === member);
-      const totalSaved = entries.reduce((acc, s) => acc + s.savedAmount, 0);
-      const totalTarget = entries.reduce((acc, s) => acc + s.targetAmount, 0);
-      const deficit = Math.max(0, totalTarget - totalSaved);
-      const lunasCount = entries.filter(
-        (s) => s.savedAmount >= s.targetAmount
-      ).length;
-      const completionRate =
-        totalTarget > 0 ? Math.round((totalSaved / totalTarget) * 100) : 0;
-      const averagePerMonth =
-        entries.length > 0 ? Math.round(totalSaved / entries.length) : 0;
-
-      return {
-        member,
-        label: member === 'dhita' ? 'Dhita' : 'Ferdi',
-        totalSaved,
-        totalTarget,
-        deficit,
-        monthsCount: entries.length,
-        lunasCount,
-        completionRate,
-        averagePerMonth,
-      };
-    }
-  );
-
-  // Smart Data-Driven Insights & Actionable Recommendations
+  // Concise, high-signal insights
   const insights: SmartInsight[] = [];
 
   if (lockedCapital > 0) {
     insights.push({
       id: 'locked-capital',
-      category: 'investment',
       tone: 'warning',
-      title: `${formatRupiah(lockedCapital)} modal masih tertahan di investasi`,
-      detail: `Dana tersebut belum kembali sebagai bagi hasil. Jika seluruh proyek mencapai BEP, Saldo Bersih akan naik menjadi ${formatRupiah(potentialBalanceAfterBep)}.`,
-      impact: `Potensi saldo +${formatRupiah(lockedCapital)}`,
+      title: 'Modal investasi masih tertahan',
+      detail: `Jika seluruh proyek aktif BEP, Saldo Bersih naik menjadi ${formatRupiah(potentialBalanceAfterBep)}.`,
+      metric: formatRupiah(lockedCapital),
     });
   } else if (summary.totalInvestmentOut > 0) {
     insights.push({
       id: 'all-bep',
-      category: 'investment',
       tone: 'positive',
-      title: 'Seluruh modal investasi sudah kembali (100% BEP)',
-      detail: `Tidak ada modal yang tertahan. Total bagi hasil masuk sebesar ${formatRupiah(summary.totalInvestmentIn)}.`,
+      title: 'Semua investasi sudah BEP',
+      detail: `Seluruh modal keluar (${formatRupiah(summary.totalInvestmentOut)}) telah kembali.`,
+      metric: '100%',
     });
   }
 
   for (const pf of projectForecasts) {
     if (!pf.isBep && pf.estimatedPayoutsLeft !== null) {
-      const dateHint = pf.estimatedBepDate
-        ? ` (estimasi sekitar ${formatDateId(pf.estimatedBepDate)} jika ritme bagi hasil tetap)`
-        : '';
       insights.push({
         id: `forecast-${pf.projectTag}`,
-        category: 'investment',
         tone: 'neutral',
-        title: `Proyeksi BEP ${pf.projectTag}: ~${pf.estimatedPayoutsLeft}x bagi hasil lagi`,
-        detail: `Rata-rata bagi hasil ${formatRupiah(pf.averagePayout)} per pencairan${pf.averageIntervalDays ? ` setiap ~${pf.averageIntervalDays} hari` : ''}${dateHint}.`,
-        impact: `Sisa modal ${formatRupiah(pf.remainingToBep)}`,
+        title: `Estimasi BEP ${pf.projectTag}`,
+        detail: `Butuh ~${pf.estimatedPayoutsLeft}x bagi hasil lagi (rata-rata ${formatRupiah(pf.averagePayout)}${pf.estimatedBepDate ? `, target ${formatDateId(pf.estimatedBepDate)}` : ''}).`,
+        metric: `-${formatRupiah(pf.remainingToBep)}`,
       });
     }
   }
@@ -362,15 +391,11 @@ export function buildAnalyticsReport(
   if (topExpenseClusters.length > 0 && summary.totalExpense > 0) {
     const top = topExpenseClusters[0];
     insights.push({
-      id: 'top-expense-driver',
-      category: 'spending',
+      id: 'top-driver',
       tone: top.sharePct >= 50 ? 'warning' : 'neutral',
-      title: `Pos "${top.title}" mendominasi ${top.sharePct}% pengeluaran`,
-      detail: `Tercatat ${top.count}x dengan total ${formatRupiah(top.totalAmount)} dari total pengeluaran murni ${formatRupiah(summary.totalExpense)}.`,
-      impact:
-        topExpenseSessions.length > 0
-          ? `Sesi terbesar: ${formatDateId(topExpenseSessions[0].date)} (${formatRupiah(topExpenseSessions[0].totalAmount)})`
-          : undefined,
+      title: `Pos terbesar: ${top.title}`,
+      detail: `Tercatat ${top.count}x dan menyumbang ${top.sharePct}% dari total pengeluaran murni.`,
+      metric: formatRupiah(top.totalAmount),
     });
   }
 
@@ -379,35 +404,37 @@ export function buildAnalyticsReport(
     const diff = Math.abs(dhita.totalSaved - ferdi.totalSaved);
     if (diff === 0 && dhita.deficit === 0 && ferdi.deficit === 0) {
       insights.push({
-        id: 'savings-balanced',
-        category: 'savings',
+        id: 'balanced',
         tone: 'positive',
-        title: 'Kontribusi tabungan Dhita & Ferdi seimbang 50:50',
-        detail: `Keduanya telah melunasi ${dhita.lunasCount + ferdi.lunasCount} periode bulanan dengan total masing-masing ${formatRupiah(dhita.totalSaved)}.`,
+        title: 'Kontribusi tabungan seimbang 50:50',
+        detail: `Dhita dan Ferdi masing-masing telah melunasi ${dhita.lunasCount} dan ${ferdi.lunasCount} bulan.`,
+        metric: formatRupiah(dhita.totalSaved),
       });
     } else {
       const leader = dhita.totalSaved >= ferdi.totalSaved ? dhita : ferdi;
       const trailer = dhita.totalSaved >= ferdi.totalSaved ? ferdi : dhita;
       insights.push({
-        id: 'savings-gap',
-        category: 'savings',
+        id: 'gap',
         tone: 'warning',
-        title: `Selisih kontribusi ${formatRupiah(diff)} (${leader.label} lebih unggul)`,
-        detail: `${trailer.label} memiliki total ${formatRupiah(trailer.totalSaved)}${trailer.deficit > 0 ? ` dengan tunggakan target ${formatRupiah(trailer.deficit)}` : ''}.`,
+        title: `${leader.label} unggul ${formatRupiah(diff)}`,
+        detail: `${trailer.label} memiliki total ${formatRupiah(trailer.totalSaved)}${trailer.deficit > 0 ? ` (kurang target ${formatRupiah(trailer.deficit)})` : ''}.`,
+        metric: formatRupiah(diff),
       });
     }
   }
 
   return {
+    healthStatus,
     expenseRatioPct,
     investmentRoiPct,
+    netBalance: summary.netBalance,
     lockedCapital,
     potentialBalanceAfterBep,
+    projectedBalance3Months,
+    projectedMonthlySavings,
+    avgActiveExpenseMonth,
     averageExpensePerSession,
-    avgMonthlyBurn,
-    runwayMonths,
-    largestExpense,
-    highestExpenseMonth,
+    allocation,
     topExpenseClusters,
     topExpenseSessions,
     projectForecasts,
