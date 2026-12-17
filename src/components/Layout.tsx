@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   ArrowLeftRight,
+  BarChart3,
   Download,
   FileSpreadsheet,
   LayoutDashboard,
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { to: '/savings', label: 'Tabungan', icon: PiggyBank },
   { to: '/transactions', label: 'Transaksi', icon: ArrowLeftRight },
   { to: '/investments', label: 'Investasi', icon: TrendingUp },
+  { to: '/analytics', label: 'Analisa', icon: BarChart3 },
 ] as const;
 
 export function Layout({ children }: LayoutProps) {
@@ -218,9 +220,9 @@ export function Layout({ children }: LayoutProps) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi bawah"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xs dark:border-zinc-800 dark:bg-[#18181B]/95 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xs dark:border-zinc-800 dark:bg-[#18181B]/95 md:hidden"
       >
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
