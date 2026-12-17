@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { SEED_SAVINGS, SEED_TRANSACTIONS } from '../data/seed';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import {
+  fetchAllFromSupabase,
+  toDbSavings,
+  toDbTransaction,
+} from '../lib/supabaseSync';
 import type { MemberId, SavingsEntry, Transaction, TransactionType } from '../types/finance';
 
 export interface UpsertSavingsInput {
@@ -20,13 +26,18 @@ export interface TransactionInput {
   amount: number;
 }
 
+export type SyncStatus = 'local' | 'syncing' | 'synced' | 'error';
+
 interface DuosaveState {
   savings: SavingsEntry[];
   transactions: Transaction[];
   projectTags: string[];
   theme: 'light' | 'dark';
+  syncStatus: SyncStatus;
+  syncError: string | null;
 
   // Actions
+  initSync: () => Promise<void>;
   upsertSavings: (input: UpsertSavingsInput) => void;
   deleteSavings: (id: string) => void;
   addTransaction: (input: TransactionInput) => void;
@@ -57,126 +68,261 @@ function generateId(prefix: string): string {
 
 export const useDuosaveStore = create<DuosaveState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       savings: SEED_SAVINGS,
       transactions: SEED_TRANSACTIONS,
       projectTags: DEFAULT_PROJECT_TAGS,
       theme: 'light',
+      syncStatus: isSupabaseConfigured ? 'syncing' : 'local',
+      syncError: null,
 
-      upsertSavings: ({ member, year, month, targetAmount, amount, mode }) =>
+      initSync: async () => {
+        if (!isSupabaseConfigured || !supabase) {
+          set({ syncStatus: 'local', syncError: null });
+          return;
+        }
+        set({ syncStatus: 'syncing', syncError: null });
+        try {
+          const remote = await fetchAllFromSupabase();
+          set({
+            savings: remote.savings,
+            transactions: remote.transactions,
+            projectTags:
+              remote.projectTags.length > 0
+                ? remote.projectTags
+                : DEFAULT_PROJECT_TAGS,
+            syncStatus: 'synced',
+            syncError: null,
+          });
+        } catch (err) {
+          set({
+            syncStatus: 'error',
+            syncError:
+              err instanceof Error ? err.message : 'Gagal sinkronisasi Supabase',
+          });
+        }
+      },
+
+      upsertSavings: ({ member, year, month, targetAmount, amount, mode }) => {
+        const paddedMonth = String(month).padStart(2, '0');
+        const id = `${member}-${year}-${paddedMonth}`;
+        const now = new Date().toISOString();
+        const existing = get().savings.find((item) => item.id === id);
+        const nextSaved = existing
+          ? Math.max(0, mode === 'add' ? existing.savedAmount + amount : amount)
+          : Math.max(0, amount);
+
+        const nextEntry: SavingsEntry = {
+          id,
+          member,
+          year,
+          month,
+          targetAmount,
+          savedAmount: nextSaved,
+          updatedAt: now,
+        };
+
         set((state) => {
-          const paddedMonth = String(month).padStart(2, '0');
-          const id = `${member}-${year}-${paddedMonth}`;
-          const now = new Date().toISOString();
-          const existingIndex = state.savings.findIndex((item) => item.id === id);
-
-          if (existingIndex >= 0) {
+          const idx = state.savings.findIndex((item) => item.id === id);
+          if (idx >= 0) {
             const updated = [...state.savings];
-            const current = updated[existingIndex];
-            const nextSaved =
-              mode === 'add' ? current.savedAmount + amount : amount;
-
-            updated[existingIndex] = {
-              ...current,
-              targetAmount,
-              savedAmount: Math.max(0, nextSaved),
-              updatedAt: now,
-            };
+            updated[idx] = nextEntry;
             return { savings: updated };
           }
+          return { savings: [...state.savings, nextEntry] };
+        });
 
-          const newEntry: SavingsEntry = {
-            id,
-            member,
-            year,
-            month,
-            targetAmount,
-            savedAmount: Math.max(0, amount),
-            updatedAt: now,
-          };
+        if (supabase) {
+          void supabase
+            .from('savings')
+            .upsert(toDbSavings(nextEntry))
+            .then(({ error }) => {
+              if (error) set({ syncStatus: 'error', syncError: error.message });
+              else set({ syncStatus: 'synced', syncError: null });
+            });
+        }
+      },
 
-          return { savings: [...state.savings, newEntry] };
-        }),
-
-      deleteSavings: (id) =>
+      deleteSavings: (id) => {
         set((state) => ({
           savings: state.savings.filter((item) => item.id !== id),
-        })),
+        }));
+        if (supabase) {
+          void supabase
+            .from('savings')
+            .delete()
+            .eq('id', id)
+            .then(({ error }) => {
+              if (error) set({ syncStatus: 'error', syncError: error.message });
+              else set({ syncStatus: 'synced', syncError: null });
+            });
+        }
+      },
 
-      addTransaction: (input) =>
-        set((state) => {
-          const cleanedTag = input.projectTag?.trim();
-          const newTx: Transaction = {
-            id: generateId('tx'),
-            date: input.date,
-            title: input.title.trim(),
-            type: input.type,
-            projectTag:
-              input.type === 'EXPENSE' ? undefined : cleanedTag || undefined,
-            amount: input.amount,
-            createdAt: new Date().toISOString(),
-          };
-          return {
-            transactions: [newTx, ...state.transactions],
-            projectTags:
-              input.type === 'EXPENSE'
-                ? state.projectTags
-                : mergeProjectTag(state.projectTags, cleanedTag),
-          };
-        }),
+      addTransaction: (input) => {
+        const cleanedTag = input.projectTag?.trim();
+        const resolvedTag =
+          input.type === 'EXPENSE' ? undefined : cleanedTag || undefined;
+        const newTx: Transaction = {
+          id: generateId('tx'),
+          date: input.date,
+          title: input.title.trim(),
+          type: input.type,
+          projectTag: resolvedTag,
+          amount: input.amount,
+          createdAt: new Date().toISOString(),
+        };
 
-      updateTransaction: (id, input) =>
-        set((state) => {
-          const cleanedTag = input.projectTag?.trim();
-          return {
-            transactions: state.transactions.map((tx) =>
-              tx.id === id
-                ? {
-                    ...tx,
-                    date: input.date,
-                    title: input.title.trim(),
-                    type: input.type,
-                    projectTag:
-                      input.type === 'EXPENSE'
-                        ? undefined
-                        : cleanedTag || undefined,
-                    amount: input.amount,
-                  }
-                : tx
-            ),
-            projectTags:
-              input.type === 'EXPENSE'
-                ? state.projectTags
-                : mergeProjectTag(state.projectTags, cleanedTag),
-          };
-        }),
+        set((state) => ({
+          transactions: [newTx, ...state.transactions],
+          projectTags:
+            input.type === 'EXPENSE'
+              ? state.projectTags
+              : mergeProjectTag(state.projectTags, cleanedTag),
+        }));
 
-      deleteTransaction: (id) =>
+        if (supabase) {
+          void supabase
+            .from('transactions')
+            .insert(toDbTransaction(newTx))
+            .then(({ error }) => {
+              if (error) set({ syncStatus: 'error', syncError: error.message });
+              else set({ syncStatus: 'synced', syncError: null });
+            });
+          if (resolvedTag) {
+            void supabase
+              .from('project_tags')
+              .upsert({ name: resolvedTag }, { onConflict: 'name' });
+          }
+        }
+      },
+
+      updateTransaction: (id, input) => {
+        const cleanedTag = input.projectTag?.trim();
+        const resolvedTag =
+          input.type === 'EXPENSE' ? undefined : cleanedTag || undefined;
+        let updatedTx: Transaction | null = null;
+
+        set((state) => ({
+          transactions: state.transactions.map((tx) => {
+            if (tx.id !== id) return tx;
+            updatedTx = {
+              ...tx,
+              date: input.date,
+              title: input.title.trim(),
+              type: input.type,
+              projectTag: resolvedTag,
+              amount: input.amount,
+            };
+            return updatedTx;
+          }),
+          projectTags:
+            input.type === 'EXPENSE'
+              ? state.projectTags
+              : mergeProjectTag(state.projectTags, cleanedTag),
+        }));
+
+        if (supabase && updatedTx) {
+          void supabase
+            .from('transactions')
+            .update(toDbTransaction(updatedTx))
+            .eq('id', id)
+            .then(({ error }) => {
+              if (error) set({ syncStatus: 'error', syncError: error.message });
+              else set({ syncStatus: 'synced', syncError: null });
+            });
+          if (resolvedTag) {
+            void supabase
+              .from('project_tags')
+              .upsert({ name: resolvedTag }, { onConflict: 'name' });
+          }
+        }
+      },
+
+      deleteTransaction: (id) => {
         set((state) => ({
           transactions: state.transactions.filter((tx) => tx.id !== id),
-        })),
+        }));
+        if (supabase) {
+          void supabase
+            .from('transactions')
+            .delete()
+            .eq('id', id)
+            .then(({ error }) => {
+              if (error) set({ syncStatus: 'error', syncError: error.message });
+              else set({ syncStatus: 'synced', syncError: null });
+            });
+        }
+      },
 
-      addProjectTag: (tag) =>
+      addProjectTag: (tag) => {
+        const cleaned = tag.trim();
+        if (!cleaned) return;
         set((state) => ({
-          projectTags: mergeProjectTag(state.projectTags, tag),
-        })),
+          projectTags: mergeProjectTag(state.projectTags, cleaned),
+        }));
+        if (supabase) {
+          void supabase
+            .from('project_tags')
+            .upsert({ name: cleaned }, { onConflict: 'name' })
+            .then(({ error }) => {
+              if (error) set({ syncStatus: 'error', syncError: error.message });
+            });
+        }
+      },
 
-      removeProjectTag: (tag) =>
+      removeProjectTag: (tag) => {
         set((state) => ({
           projectTags: state.projectTags.filter((t) => t !== tag),
-        })),
+        }));
+        if (supabase) {
+          void supabase
+            .from('project_tags')
+            .delete()
+            .eq('name', tag)
+            .then(({ error }) => {
+              if (error) set({ syncStatus: 'error', syncError: error.message });
+            });
+        }
+      },
 
       toggleTheme: () =>
         set((state) => ({
           theme: state.theme === 'light' ? 'dark' : 'light',
         })),
 
-      resetToSeed: () =>
+      resetToSeed: () => {
         set({
           savings: SEED_SAVINGS,
           transactions: SEED_TRANSACTIONS,
           projectTags: DEFAULT_PROJECT_TAGS,
-        }),
+        });
+        if (supabase) {
+          const client = supabase;
+          set({ syncStatus: 'syncing', syncError: null });
+          void (async () => {
+            try {
+              await client.from('transactions').delete().neq('id', '');
+              await client.from('savings').delete().neq('id', '');
+              await client.from('project_tags').delete().neq('name', '');
+              await client.from('project_tags').insert(
+                DEFAULT_PROJECT_TAGS.map((name) => ({ name }))
+              );
+              await client.from('savings').insert(SEED_SAVINGS.map(toDbSavings));
+              await client
+                .from('transactions')
+                .insert(SEED_TRANSACTIONS.map(toDbTransaction));
+              set({ syncStatus: 'synced', syncError: null });
+            } catch (err) {
+              set({
+                syncStatus: 'error',
+                syncError:
+                  err instanceof Error ? err.message : 'Gagal reset Supabase',
+              });
+            }
+          })();
+        }
+      },
     }),
     {
       name: 'duosave-storage-v1',

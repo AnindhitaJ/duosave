@@ -3,11 +3,14 @@ import { NavLink } from 'react-router-dom';
 import {
   ArrowLeftRight,
   BarChart3,
+  Cloud,
+  CloudOff,
   Download,
   FileSpreadsheet,
   LayoutDashboard,
   Moon,
   PiggyBank,
+  RefreshCw,
   RotateCcw,
   Sun,
   TrendingUp,
@@ -34,6 +37,9 @@ export function Layout({ children }: LayoutProps) {
   const savings = useDuosaveStore((s) => s.savings);
   const transactions = useDuosaveStore((s) => s.transactions);
   const resetToSeed = useDuosaveStore((s) => s.resetToSeed);
+  const syncStatus = useDuosaveStore((s) => s.syncStatus);
+  const syncError = useDuosaveStore((s) => s.syncError);
+  const initSync = useDuosaveStore((s) => s.initSync);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -93,6 +99,32 @@ export function Layout({ children }: LayoutProps) {
         </nav>
 
         <div className="space-y-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <button
+            type="button"
+            onClick={() => void initSync()}
+            title={syncError ?? undefined}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/70"
+          >
+            {syncStatus === 'syncing' ? (
+              <RefreshCw className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
+            ) : syncStatus === 'synced' ? (
+              <Cloud className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+            ) : syncStatus === 'error' ? (
+              <CloudOff className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" strokeWidth={1.75} />
+            ) : (
+              <CloudOff className="h-3.5 w-3.5" strokeWidth={1.75} />
+            )}
+            <span>
+              {syncStatus === 'syncing'
+                ? 'Menyinkronkan...'
+                : syncStatus === 'synced'
+                ? 'Supabase Tersinkron'
+                : syncStatus === 'error'
+                ? 'Gagal Sinkron (Coba Lagi)'
+                : 'Mode Lokal'}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => exportToXlsx(savings, transactions)}
