@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Plus, X } from 'lucide-react';
 import { Modal } from './Modal';
 import type { Transaction, TransactionType } from '../types/finance';
 import { useDuosaveStore } from '../store/useDuosaveStore';
@@ -14,7 +15,9 @@ export function TransactionFormModal({
   onClose,
   editingTx,
 }: TransactionFormModalProps) {
-  const transactions = useDuosaveStore((s) => s.transactions);
+  const projectTags = useDuosaveStore((s) => s.projectTags);
+  const addProjectTag = useDuosaveStore((s) => s.addProjectTag);
+  const removeProjectTag = useDuosaveStore((s) => s.removeProjectTag);
   const addTransaction = useDuosaveStore((s) => s.addTransaction);
   const updateTransaction = useDuosaveStore((s) => s.updateTransaction);
 
@@ -25,15 +28,10 @@ export function TransactionFormModal({
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
 
-  const existingTags = useMemo(() => {
-    const set = new Set<string>();
-    for (const tx of transactions) {
-      if (tx.projectTag?.trim()) {
-        set.add(tx.projectTag.trim());
-      }
-    }
-    return Array.from(set).sort();
-  }, [transactions]);
+  const trimmedTag = projectTag.trim();
+  const canSaveNewTag =
+    trimmedTag.length > 0 &&
+    !projectTags.some((t) => t.toLowerCase() === trimmedTag.toLowerCase());
 
   useEffect(() => {
     if (!open) return;
@@ -140,29 +138,65 @@ export function TransactionFormModal({
             <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Tag Proyek (Opsional)
             </label>
-            <input
-              type="text"
-              value={projectTag}
-              onChange={(e) => setProjectTag(e.target.value)}
-              placeholder="Contoh: Photobooth, Ketan Susu"
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
-            />
-            {existingTags.length > 0 && (
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={projectTag}
+                onChange={(e) => setProjectTag(e.target.value)}
+                placeholder="Contoh: Photobooth, Ketan Susu"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
+              />
+              {canSaveNewTag && (
+                <button
+                  type="button"
+                  onClick={() => addProjectTag(trimmedTag)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>Simpan</span>
+                </button>
+              )}
+            </div>
+            {projectTags.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {existingTags.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => setProjectTag(tag)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      projectTag === tag
-                        ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800'
-                    }`}
-                  >
-                    {tag}
-                  </button>
-                ))}
+                {projectTags.map((tag) => {
+                  const isSelected = projectTag === tag;
+                  return (
+                    <div
+                      key={tag}
+                      className={`inline-flex items-center rounded-lg border text-xs font-medium transition-colors ${
+                        isSelected
+                          ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                          : 'border-zinc-200 text-zinc-600 dark:border-zinc-800 dark:text-zinc-400'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setProjectTag(tag)}
+                        className="px-2.5 py-1 hover:opacity-80"
+                      >
+                        {tag}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeProjectTag(tag);
+                          if (projectTag === tag) {
+                            setProjectTag('');
+                          }
+                        }}
+                        aria-label={`Hapus tag ${tag}`}
+                        className={`mr-1 rounded p-0.5 transition-colors ${
+                          isSelected
+                            ? 'hover:bg-white/20 dark:hover:bg-zinc-950/20'
+                            : 'hover:bg-zinc-100 hover:text-zinc-950 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+                        }`}
+                      >
+                        <X className="h-3 w-3" strokeWidth={1.75} />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

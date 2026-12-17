@@ -23,6 +23,7 @@ export interface TransactionInput {
 interface DuosaveState {
   savings: SavingsEntry[];
   transactions: Transaction[];
+  projectTags: string[];
   theme: 'light' | 'dark';
 
   // Actions
@@ -31,8 +32,20 @@ interface DuosaveState {
   addTransaction: (input: TransactionInput) => void;
   updateTransaction: (id: string, input: TransactionInput) => void;
   deleteTransaction: (id: string) => void;
+  addProjectTag: (tag: string) => void;
+  removeProjectTag: (tag: string) => void;
   toggleTheme: () => void;
   resetToSeed: () => void;
+}
+
+const DEFAULT_PROJECT_TAGS = ['Ketan Susu', 'Photobooth'];
+
+function mergeProjectTag(tags: string[], rawTag?: string): string[] {
+  const cleaned = rawTag?.trim();
+  if (!cleaned) return tags;
+  const exists = tags.some((t) => t.toLowerCase() === cleaned.toLowerCase());
+  if (exists) return tags;
+  return [...tags, cleaned].sort((a, b) => a.localeCompare(b));
 }
 
 function generateId(prefix: string): string {
@@ -47,6 +60,7 @@ export const useDuosaveStore = create<DuosaveState>()(
     (set) => ({
       savings: SEED_SAVINGS,
       transactions: SEED_TRANSACTIONS,
+      projectTags: DEFAULT_PROJECT_TAGS,
       theme: 'light',
 
       upsertSavings: ({ member, year, month, targetAmount, amount, mode }) =>
@@ -102,7 +116,13 @@ export const useDuosaveStore = create<DuosaveState>()(
             amount: input.amount,
             createdAt: new Date().toISOString(),
           };
-          return { transactions: [newTx, ...state.transactions] };
+          return {
+            transactions: [newTx, ...state.transactions],
+            projectTags:
+              input.type === 'EXPENSE'
+                ? state.projectTags
+                : mergeProjectTag(state.projectTags, cleanedTag),
+          };
         }),
 
       updateTransaction: (id, input) =>
@@ -124,12 +144,26 @@ export const useDuosaveStore = create<DuosaveState>()(
                   }
                 : tx
             ),
+            projectTags:
+              input.type === 'EXPENSE'
+                ? state.projectTags
+                : mergeProjectTag(state.projectTags, cleanedTag),
           };
         }),
 
       deleteTransaction: (id) =>
         set((state) => ({
           transactions: state.transactions.filter((tx) => tx.id !== id),
+        })),
+
+      addProjectTag: (tag) =>
+        set((state) => ({
+          projectTags: mergeProjectTag(state.projectTags, tag),
+        })),
+
+      removeProjectTag: (tag) =>
+        set((state) => ({
+          projectTags: state.projectTags.filter((t) => t !== tag),
         })),
 
       toggleTheme: () =>
@@ -141,14 +175,28 @@ export const useDuosaveStore = create<DuosaveState>()(
         set({
           savings: SEED_SAVINGS,
           transactions: SEED_TRANSACTIONS,
+          projectTags: DEFAULT_PROJECT_TAGS,
         }),
     }),
     {
       name: 'duosave-storage-v1',
+      version: 2,
       storage: createJSONStorage(() => localStorage),
+      migrate: (persistedState) => {
+        const state = persistedState as Partial<DuosaveState> | undefined;
+        if (!state) return state;
+        return {
+          ...state,
+          projectTags:
+            Array.isArray(state.projectTags) && state.projectTags.length > 0
+              ? state.projectTags
+              : DEFAULT_PROJECT_TAGS,
+        };
+      },
       partialize: (state) => ({
         savings: state.savings,
         transactions: state.transactions,
+        projectTags: state.projectTags,
         theme: state.theme,
       }),
     }
