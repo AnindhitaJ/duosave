@@ -1,10 +1,14 @@
 import { useMemo } from 'react';
 import {
   AlertCircle,
+  Calendar,
   CheckCircle2,
+  Clock,
   Info,
+  Layers,
   Percent,
   Receipt,
+  ShieldCheck,
   TrendingUp,
   UserCheck,
 } from 'lucide-react';
@@ -39,12 +43,57 @@ export function AnalyticsPage() {
           Analisa Keuangan
         </h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Ringkasan performa tabungan, rasio pengeluaran, dan tren arus kas berdasarkan data tercatat.
+          Diagnosa otomatis pola pengeluaran, ketahanan kas, dan proyeksi BEP investasi dari data tercatat.
         </p>
       </div>
 
-      {/* 4 KPI Cards */}
+      {/* 4 Smart KPI Cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
+          <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
+            <span className="text-xs font-medium uppercase tracking-wider">
+              Ketahanan Kas (Runway)
+            </span>
+            <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+          </div>
+          <p className="tabular-nums mt-3 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            {report.runwayMonths !== null ? `${report.runwayMonths} bln` : '-'}
+          </p>
+          <p className="tabular-nums mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Rata-rata burn {formatRupiah(report.avgMonthlyBurn)}/bln
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
+          <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
+            <span className="text-xs font-medium uppercase tracking-wider">
+              Modal Tertahan
+            </span>
+            <Layers className="h-4 w-4 text-amber-600 dark:text-amber-400" strokeWidth={1.75} />
+          </div>
+          <p className="tabular-nums mt-3 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            {formatRupiah(report.lockedCapital)}
+          </p>
+          <p className="tabular-nums mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Potensi saldo BEP: {formatRupiah(report.potentialBalanceAfterBep)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
+          <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
+            <span className="text-xs font-medium uppercase tracking-wider">
+              Biaya per Sesi Keluar
+            </span>
+            <Receipt className="h-4 w-4" strokeWidth={1.75} />
+          </div>
+          <p className="tabular-nums mt-3 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            {formatRupiah(report.averageExpensePerSession)}
+          </p>
+          <p className="tabular-nums mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Rata-rata dari {report.topExpenseSessions.length} tanggal sesi
+          </p>
+        </div>
+
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
             <span className="text-xs font-medium uppercase tracking-wider">
@@ -55,72 +104,17 @@ export function AnalyticsPage() {
           <p className="tabular-nums mt-3 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {report.expenseRatioPct}%
           </p>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Dari total tabungan masuk
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
-          <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
-            <span className="text-xs font-medium uppercase tracking-wider">
-              ROI Investasi
-            </span>
-            <TrendingUp className="h-4 w-4" strokeWidth={1.75} />
-          </div>
-          <p
-            className={`tabular-nums mt-3 text-2xl font-semibold ${
-              report.investmentRoiPct >= 0
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-rose-600 dark:text-rose-400'
-            }`}
-          >
-            {report.investmentRoiPct > 0 ? '+' : ''}
+          <p className="tabular-nums mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            ROI Investasi: {report.investmentRoiPct > 0 ? '+' : ''}
             {report.investmentRoiPct}%
-          </p>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Akumulasi seluruh proyek
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
-          <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
-            <span className="text-xs font-medium uppercase tracking-wider">
-              Rata-rata Pengeluaran
-            </span>
-            <Receipt className="h-4 w-4" strokeWidth={1.75} />
-          </div>
-          <p className="tabular-nums mt-3 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
-            {formatRupiah(report.averageExpense)}
-          </p>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Per transaksi pengeluaran
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
-          <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
-            <span className="text-xs font-medium uppercase tracking-wider">
-              Pengeluaran Terbesar
-            </span>
-            <Receipt className="h-4 w-4 text-rose-600 dark:text-rose-400" strokeWidth={1.75} />
-          </div>
-          <p className="tabular-nums mt-3 text-2xl font-semibold text-rose-600 dark:text-rose-400">
-            {report.largestExpense
-              ? formatRupiah(report.largestExpense.amount)
-              : 'Rp0'}
-          </p>
-          <p className="mt-1 truncate text-xs text-zinc-500 dark:text-zinc-400">
-            {report.largestExpense
-              ? `${report.largestExpense.title} · ${formatDateId(report.largestExpense.date)}`
-              : 'Belum ada pengeluaran'}
           </p>
         </div>
       </section>
 
-      {/* Data-Driven Insights */}
+      {/* Diagnosa & Proyeksi Cerdas */}
       <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#18181B]">
         <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
-          Sorotan Berbasis Data
+          Diagnosa &amp; Proyeksi Cerdas
         </h2>
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
           {report.insights.map((item) => {
@@ -146,10 +140,17 @@ export function AnalyticsPage() {
                   className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`}
                   strokeWidth={1.75}
                 />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
-                    {item.title}
-                  </p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
+                      {item.title}
+                    </p>
+                    {item.impact && (
+                      <span className="tabular-nums rounded-md bg-zinc-200/70 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        {item.impact}
+                      </span>
+                    )}
+                  </div>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                     {item.detail}
                   </p>
@@ -159,6 +160,149 @@ export function AnalyticsPage() {
           })}
         </div>
       </section>
+
+      {/* Pola Pengeluaran: Pos Terbesar & Sesi Terbesar */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#18181B]">
+          <div className="flex items-center gap-2">
+            <Receipt className="h-4 w-4 text-zinc-500 dark:text-zinc-400" strokeWidth={1.75} />
+            <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              Pos Pengeluaran Terbesar
+            </h2>
+          </div>
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Pengelompokan otomatis berdasarkan judul pengeluaran yang berulang.
+          </p>
+
+          <div className="mt-4 space-y-3">
+            {report.topExpenseClusters.slice(0, 5).map((cluster) => (
+              <div key={cluster.title} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                    {cluster.title}{' '}
+                    <span className="text-zinc-400 dark:text-zinc-500">
+                      ({cluster.count}x)
+                    </span>
+                  </span>
+                  <span className="tabular-nums font-semibold text-zinc-950 dark:text-zinc-50">
+                    {formatRupiah(cluster.totalAmount)}{' '}
+                    <span className="font-normal text-zinc-500 dark:text-zinc-400">
+                      ({cluster.sharePct}%)
+                    </span>
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                  <div
+                    className="h-full rounded-full bg-rose-600 dark:bg-rose-500"
+                    style={{ width: `${cluster.sharePct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#18181B]">
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-zinc-500 dark:text-zinc-400" strokeWidth={1.75} />
+            <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              Sesi Pengeluaran Terbesar
+            </h2>
+          </div>
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Total pengeluaran yang terjadi pada tanggal yang sama.
+          </p>
+
+          <ul className="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
+            {report.topExpenseSessions.slice(0, 5).map((session) => (
+              <li
+                key={session.date}
+                className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+              >
+                <div className="min-w-0">
+                  <p className="tabular-nums text-xs font-semibold text-zinc-950 dark:text-zinc-50">
+                    {formatDateId(session.date)}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400">
+                    {session.items.join(' + ')}
+                  </p>
+                </div>
+                <span className="tabular-nums shrink-0 text-sm font-semibold text-rose-600 dark:text-rose-400">
+                  {formatRupiah(session.totalAmount)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Proyeksi BEP Investasi */}
+      {report.projectForecasts.length > 0 && (
+        <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#18181B]">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-zinc-500 dark:text-zinc-400" strokeWidth={1.75} />
+            <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              Proyeksi Pengembalian Modal (BEP)
+            </h2>
+          </div>
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {report.projectForecasts.map((pf) => (
+              <div
+                key={pf.projectTag}
+                className="rounded-xl border border-zinc-100 p-4 dark:border-zinc-800"
+              >
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                    {pf.projectTag}
+                  </p>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${
+                      pf.isBep
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
+                        : 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400'
+                    }`}
+                  >
+                    {pf.isBep ? (
+                      <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} />
+                    ) : (
+                      <Clock className="h-3 w-3" strokeWidth={1.75} />
+                    )}
+                    <span>{pf.isBep ? 'BEP 100%' : `${pf.recoveryRate}% kembali`}</span>
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                  <div>
+                    Rata-rata bagi hasil:{' '}
+                    <span className="tabular-nums font-medium text-zinc-900 dark:text-zinc-100">
+                      {pf.payoutCount > 0 ? formatRupiah(pf.averagePayout) : '-'}
+                    </span>
+                  </div>
+                  <div>
+                    Ritme pencairan:{' '}
+                    <span className="tabular-nums font-medium text-zinc-900 dark:text-zinc-100">
+                      {pf.averageIntervalDays ? `~${pf.averageIntervalDays} hari` : `${pf.payoutCount}x`}
+                    </span>
+                  </div>
+                </div>
+
+                {!pf.isBep && pf.estimatedPayoutsLeft !== null && (
+                  <p className="mt-2.5 border-t border-zinc-100 pt-2.5 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-300">
+                    Butuh{' '}
+                    <span className="tabular-nums font-semibold">
+                      ~{pf.estimatedPayoutsLeft}x bagi hasil lagi
+                    </span>{' '}
+                    ({formatRupiah(pf.remainingToBep)})
+                    {pf.estimatedBepDate
+                      ? `, estimasi BEP ${formatDateId(pf.estimatedBepDate)}.`
+                      : '.'}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Member Consistency */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
