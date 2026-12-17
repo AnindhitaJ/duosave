@@ -243,8 +243,8 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="pb-24 md:pl-64 md:pb-10">
-        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="pb-20 md:pl-64 md:pb-10">
+        <div className="mx-auto max-w-5xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8">
           {children}
         </div>
       </main>

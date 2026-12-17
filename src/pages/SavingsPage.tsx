@@ -63,29 +63,29 @@ export function SavingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-            Tabungan Bulanan
+          <h1 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-2xl">
+            Tabungan
           </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Pantau target dan setoran bulanan masing-masing anggota.
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 sm:mt-1 sm:text-sm">
+            Target &amp; setoran bulanan anggota.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
         >
           <Plus className="h-4 w-4" strokeWidth={1.75} />
-          <span>Catat Setoran</span>
+          <span>Catat</span>
         </button>
       </div>
 
       {/* Member Toggle */}
-      <div className="inline-flex rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-[#18181B]">
+      <div className="grid grid-cols-2 rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-[#18181B] sm:inline-grid">
         {(['dhita', 'ferdi'] as const).map((member) => {
           const isActive = activeMember === member;
           return (
@@ -93,7 +93,7 @@ export function SavingsPage() {
               key={member}
               type="button"
               onClick={() => setActiveMember(member)}
-              className={`rounded-lg px-5 py-2 text-sm font-medium transition-colors ${
+              className={`rounded-lg px-5 py-1.5 text-sm font-medium transition-colors sm:py-2 ${
                 isActive
                   ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
                   : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
@@ -106,31 +106,31 @@ export function SavingsPage() {
       </div>
 
       {/* Summary Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Total Terkumpul ({getMemberLabel(activeMember)})
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#18181B] sm:rounded-2xl sm:p-5">
+          <p className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:text-xs">
+            Terkumpul
           </p>
-          <p className="tabular-nums mt-2 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <p className="tabular-nums mt-1 text-sm font-semibold text-zinc-950 dark:text-zinc-50 sm:mt-2 sm:text-2xl">
             {formatRupiah(stats.totalSaved)}
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Total Target
+        <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#18181B] sm:rounded-2xl sm:p-5">
+          <p className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:text-xs">
+            Target
           </p>
-          <p className="tabular-nums mt-2 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <p className="tabular-nums mt-1 text-sm font-semibold text-zinc-950 dark:text-zinc-50 sm:mt-2 sm:text-2xl">
             {formatRupiah(stats.totalTarget)}
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Status Periode
+        <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#18181B] sm:rounded-2xl sm:p-5">
+          <p className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:text-xs">
+            Periode
           </p>
-          <p className="tabular-nums mt-2 flex items-center gap-2 text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="h-5 w-5" strokeWidth={1.75} />
+          <p className="tabular-nums mt-1 flex items-center gap-1 text-sm font-semibold text-emerald-600 dark:text-emerald-400 sm:mt-2 sm:gap-2 sm:text-2xl">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 sm:h-5 sm:w-5" strokeWidth={1.75} />
             <span>
-              {stats.lunasCount}/{stats.totalMonths} Lunas
+              {stats.lunasCount}/{stats.totalMonths}
             </span>
           </p>
         </div>
@@ -220,75 +220,67 @@ export function SavingsPage() {
         </table>
       </div>
 
-      {/* Mobile Cards */}
-      <div className="space-y-3 sm:hidden">
-        {memberSavings.map((entry) => {
-          const deficit = Math.max(0, entry.targetAmount - entry.savedAmount);
-          const isPaid = deficit === 0;
-          return (
-            <div
-              key={entry.id}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#18181B]"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                    {getMonthName(entry.month)} {entry.year}
-                  </p>
+      {/* Mobile Compact List */}
+      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#18181B] sm:hidden">
+        <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          {memberSavings.map((entry) => {
+            const deficit = Math.max(0, entry.targetAmount - entry.savedAmount);
+            const isPaid = deficit === 0;
+            return (
+              <li
+                key={entry.id}
+                className="flex items-center justify-between gap-2 px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                      {getMonthName(entry.month)} {entry.year}
+                    </p>
+                    <span
+                      className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
+                        isPaid
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
+                          : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400'
+                      }`}
+                    >
+                      {isPaid ? 'Lunas' : `-${formatRupiah(deficit)}`}
+                    </span>
+                  </div>
                   <p className="tabular-nums mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                    Target {formatRupiah(entry.targetAmount)}
+                    {formatRupiah(entry.savedAmount)} / {formatRupiah(entry.targetAmount)}
                   </p>
                 </div>
-                <span
-                  className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${
-                    isPaid
-                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
-                      : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400'
-                  }`}
-                >
-                  {isPaid ? 'Lunas' : `Kurang ${formatRupiah(deficit)}`}
-                </span>
-              </div>
 
-              <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
-                <div>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                    Sudah Ditabung
-                  </p>
-                  <p className="tabular-nums text-base font-semibold text-zinc-950 dark:text-zinc-50">
-                    {formatRupiah(entry.savedAmount)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(entry)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    aria-label={`Edit setoran ${getMonthName(entry.month)} ${entry.year}`}
+                    className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                   >
-                    <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    <span>Ubah</span>
+                    <Pencil className="h-4 w-4" strokeWidth={1.75} />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(entry.id)}
                     aria-label={`Hapus setoran ${getMonthName(entry.month)} ${entry.year}`}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    className={`rounded-lg px-2 py-1.5 text-xs font-medium transition-colors ${
                       confirmDeleteId === entry.id
                         ? 'bg-rose-600 text-white hover:bg-rose-700'
-                        : 'border border-zinc-200 text-zinc-500 hover:bg-rose-50 hover:text-rose-600 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
+                        : 'text-zinc-500 hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
                     }`}
                   >
                     {confirmDeleteId === entry.id ? (
-                      <span>Hapus?</span>
+                      'Hapus?'
                     ) : (
-                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                     )}
                   </button>
                 </div>
-              </div>
-            </div>
-          );
-        })}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       <SavingsFormModal

@@ -37,75 +37,75 @@ export function AnalyticsPage() {
   }, [report.monthlySeries]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+        <h1 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-2xl">
           Analisa Keuangan
         </h1>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Diagnosa otomatis pola pengeluaran, ketahanan kas, dan proyeksi BEP investasi dari data tercatat.
+        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 sm:mt-1 sm:text-sm">
+          Diagnosa otomatis pola pengeluaran, ketahanan kas, dan proyeksi BEP investasi.
         </p>
       </div>
 
       {/* 4 Smart KPI Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
+      <section className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-[#18181B] sm:p-5">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
-            <span className="text-xs font-medium uppercase tracking-wider">
-              Ketahanan Kas (Runway)
+            <span className="text-[11px] font-medium uppercase tracking-wider sm:text-xs">
+              Runway Kas
             </span>
-            <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 sm:h-4 sm:w-4" strokeWidth={1.75} />
           </div>
-          <p className="tabular-nums mt-3 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <p className="tabular-nums mt-2 text-lg font-semibold text-zinc-950 dark:text-zinc-50 sm:mt-3 sm:text-2xl">
             {report.runwayMonths !== null ? `${report.runwayMonths} bln` : '-'}
           </p>
-          <p className="tabular-nums mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Rata-rata burn {formatRupiah(report.avgMonthlyBurn)}/bln
+          <p className="tabular-nums mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 sm:mt-1 sm:text-xs">
+            Burn {formatRupiah(report.avgMonthlyBurn)}/bln
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-[#18181B] sm:p-5">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
-            <span className="text-xs font-medium uppercase tracking-wider">
+            <span className="text-[11px] font-medium uppercase tracking-wider sm:text-xs">
               Modal Tertahan
             </span>
-            <Layers className="h-4 w-4 text-amber-600 dark:text-amber-400" strokeWidth={1.75} />
+            <Layers className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 sm:h-4 sm:w-4" strokeWidth={1.75} />
           </div>
-          <p className="tabular-nums mt-3 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <p className="tabular-nums mt-2 text-lg font-semibold text-zinc-950 dark:text-zinc-50 sm:mt-3 sm:text-2xl">
             {formatRupiah(report.lockedCapital)}
           </p>
-          <p className="tabular-nums mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Potensi saldo BEP: {formatRupiah(report.potentialBalanceAfterBep)}
+          <p className="tabular-nums mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400 sm:mt-1 sm:text-xs">
+            BEP: {formatRupiah(report.potentialBalanceAfterBep)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-[#18181B] sm:p-5">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
-            <span className="text-xs font-medium uppercase tracking-wider">
-              Biaya per Sesi Keluar
+            <span className="text-[11px] font-medium uppercase tracking-wider sm:text-xs">
+              Biaya/Sesi
             </span>
-            <Receipt className="h-4 w-4" strokeWidth={1.75} />
+            <Receipt className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />
           </div>
-          <p className="tabular-nums mt-3 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <p className="tabular-nums mt-2 text-lg font-semibold text-zinc-950 dark:text-zinc-50 sm:mt-3 sm:text-2xl">
             {formatRupiah(report.averageExpensePerSession)}
           </p>
-          <p className="tabular-nums mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Rata-rata dari {report.topExpenseSessions.length} tanggal sesi
+          <p className="tabular-nums mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 sm:mt-1 sm:text-xs">
+            {report.topExpenseSessions.length} tanggal sesi
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-[#18181B] sm:p-5">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
-            <span className="text-xs font-medium uppercase tracking-wider">
-              Rasio Pengeluaran
+            <span className="text-[11px] font-medium uppercase tracking-wider sm:text-xs">
+              Rasio Keluar
             </span>
-            <Percent className="h-4 w-4" strokeWidth={1.75} />
+            <Percent className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />
           </div>
-          <p className="tabular-nums mt-3 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <p className="tabular-nums mt-2 text-lg font-semibold text-zinc-950 dark:text-zinc-50 sm:mt-3 sm:text-2xl">
             {report.expenseRatioPct}%
           </p>
-          <p className="tabular-nums mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            ROI Investasi: {report.investmentRoiPct > 0 ? '+' : ''}
+          <p className="tabular-nums mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 sm:mt-1 sm:text-xs">
+            ROI: {report.investmentRoiPct > 0 ? '+' : ''}
             {report.investmentRoiPct}%
           </p>
         </div>

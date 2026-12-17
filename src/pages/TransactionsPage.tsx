@@ -70,30 +70,30 @@ export function TransactionsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-            Riwayat Transaksi
+          <h1 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-2xl">
+            Transaksi
           </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Catatan pengeluaran bersama, modal keluar, dan bagi hasil investasi.
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 sm:mt-1 sm:text-sm">
+            Pengeluaran, modal keluar, &amp; bagi hasil.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
         >
           <Plus className="h-4 w-4" strokeWidth={1.75} />
-          <span>Tambah Transaksi</span>
+          <span>Tambah</span>
         </button>
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-        <div className="relative sm:col-span-6">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-12 sm:gap-3">
+        <div className="relative col-span-2 sm:col-span-6">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
             strokeWidth={1.75}
@@ -103,16 +103,16 @@ export function TransactionsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari judul atau tag proyek..."
-            className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-9 pr-3 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-zinc-200 bg-white py-2 pl-9 pr-3 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100 dark:focus:border-zinc-400 sm:py-2.5"
           />
         </div>
 
-        <div className="sm:col-span-3">
+        <div className="col-span-1 sm:col-span-3">
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
             aria-label="Filter tipe transaksi"
-            className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100 dark:focus:border-zinc-400 sm:px-3 sm:py-2.5 sm:text-sm"
           >
             <option value="ALL">Semua Tipe</option>
             <option value="EXPENSE">Pengeluaran</option>
@@ -121,12 +121,12 @@ export function TransactionsPage() {
           </select>
         </div>
 
-        <div className="sm:col-span-3">
+        <div className="col-span-1 sm:col-span-3">
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
             aria-label="Filter proyek"
-            className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs text-zinc-950 outline-none focus:border-zinc-950 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100 dark:focus:border-zinc-400 sm:px-3 sm:py-2.5 sm:text-sm"
           >
             <option value="ALL">Semua Proyek</option>
             {projectTags.map((tag) => (
@@ -141,7 +141,7 @@ export function TransactionsPage() {
       {/* Transaction List */}
       <div className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#18181B]">
         {filteredTransactions.length === 0 ? (
-          <div className="px-6 py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
+          <div className="px-4 py-10 text-center text-sm text-zinc-500 dark:text-zinc-400 sm:px-6 sm:py-12">
             Tidak ada transaksi yang sesuai dengan filter.
           </div>
         ) : (
@@ -152,30 +152,30 @@ export function TransactionsPage() {
               return (
                 <li
                   key={tx.id}
-                  className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                  className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50">
                         {tx.title}
                       </p>
                       {tx.projectTag && (
-                        <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                        <span className="hidden rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 sm:inline-block">
                           {tx.projectTag}
                         </span>
                       )}
                     </div>
-                    <div className="mt-1.5 flex items-center gap-2.5">
-                      <span className="tabular-nums text-xs text-zinc-500 dark:text-zinc-400">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+                      <span className="tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400 sm:text-xs">
                         {formatDateId(tx.date)}
                       </span>
                       <TransactionBadge type={tx.type} />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <div className="flex shrink-0 items-center gap-1.5 sm:gap-4">
                     <p
-                      className={`tabular-nums text-sm font-semibold ${
+                      className={`tabular-nums text-xs font-semibold sm:text-sm ${
                         isPositive
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : tx.type === 'EXPENSE'
@@ -187,20 +187,20 @@ export function TransactionsPage() {
                       {formatRupiah(tx.amount)}
                     </p>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5 sm:gap-1">
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(tx)}
                         aria-label={`Edit ${tx.title}`}
-                        className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 sm:p-2"
                       >
-                        <Pencil className="h-4 w-4" strokeWidth={1.75} />
+                        <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(tx.id)}
                         aria-label={`Hapus ${tx.title}`}
-                        className={`rounded-lg px-2 py-1.5 text-xs font-medium transition-colors ${
+                        className={`rounded-lg px-1.5 py-1.5 text-xs font-medium transition-colors sm:px-2 ${
                           isConfirming
                             ? 'bg-rose-600 text-white hover:bg-rose-700'
                             : 'text-zinc-500 hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
@@ -209,7 +209,7 @@ export function TransactionsPage() {
                         {isConfirming ? (
                           'Hapus?'
                         ) : (
-                          <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                          <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />
                         )}
                       </button>
                     </div>

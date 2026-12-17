@@ -30,42 +30,42 @@ export function InvestmentsPage() {
   const totalNetProfit = summary.totalInvestmentIn - summary.totalInvestmentOut;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+        <h1 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-2xl">
           Portofolio Investasi
         </h1>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Ringkasan modal keluar, bagi hasil masuk, dan status Break-Even Point (BEP) per proyek.
+        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 sm:mt-1 sm:text-sm">
+          Ringkasan modal keluar, bagi hasil masuk, dan status BEP per proyek.
         </p>
       </div>
 
       {/* Overall Investment KPIs */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Total Modal Keluar
+      <section className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#18181B] sm:rounded-2xl sm:p-5">
+          <p className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:text-xs">
+            Modal Keluar
           </p>
-          <p className="tabular-nums mt-2 text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <p className="tabular-nums mt-1 text-sm font-semibold text-zinc-950 dark:text-zinc-50 sm:mt-2 sm:text-2xl">
             {formatRupiah(summary.totalInvestmentOut)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Total Bagi Hasil Masuk
+        <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#18181B] sm:rounded-2xl sm:p-5">
+          <p className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:text-xs">
+            Bagi Hasil
           </p>
-          <p className="tabular-nums mt-2 text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
+          <p className="tabular-nums mt-1 text-sm font-semibold text-emerald-600 dark:text-emerald-400 sm:mt-2 sm:text-2xl">
             {formatRupiah(summary.totalInvestmentIn)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#18181B]">
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Selisih Bersih Investasi
+        <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-[#18181B] sm:rounded-2xl sm:p-5">
+          <p className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:text-xs">
+            Selisih
           </p>
           <p
-            className={`tabular-nums mt-2 text-2xl font-semibold ${
+            className={`tabular-nums mt-1 text-sm font-semibold sm:mt-2 sm:text-2xl ${
               totalNetProfit >= 0
                 ? 'text-emerald-600 dark:text-emerald-400'
                 : 'text-rose-600 dark:text-rose-400'
